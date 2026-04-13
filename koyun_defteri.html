@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Koyun Defteri">
+<meta name="theme-color" content="#4A3728">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Koyun Defteri</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F7F3EC;
+  --warm: #EDE5D8;
+  --paper: #F0E8DB;
+  --brown-deep: #2D1F14;
+  --brown-dark: #4A3728;
+  --brown: #7A5C45;
+  --brown-mid: #9B7355;
+  --brown-light: #C4A882;
+  --brown-pale: #E2CDB5;
+  --green-deep: #1E3D2A;
+  --green-dark: #2D5A3D;
+  --green: #3E7A53;
+  --green-light: #E4EFE8;
+  --amber-deep: #7A4A0A;
+  --amber: #C07820;
+  --amber-light: #FDF3E0;
+  --red-deep: #7A1E1E;
+  --red: #B83232;
+  --red-light: #FCEAEA;
+  --blue-deep: #1A3D6B;
+  --blue: #2D6BA8;
+  --blue-light: #E8F2FB;
+  --text: #1E140A;
+  --text-mid: #5C4030;
+  --text-muted: #8C6E58;
+  --border: rgba(122,92,69,0.13);
+  --border-mid: rgba(122,92,69,0.22);
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 12px rgba(45,31,20,0.09);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--brown-dark);
+  padding: calc(var(--sat) + 14px) 18px 14px;
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 200;
+}
+.header-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.header-text h1 {
+  font-family: 'Lora', serif;
+  font-size: 18px; color: var(--cream);
+  font-weight: 600; letter-spacing: 0.2px;
+}
+.header-text .sub { font-size: 11px; color: var(--brown-light); margin-top: 1px; }
+.header-right { margin-left: auto; display: flex; gap: 8px; }
+.hbtn {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; color: var(--cream);
+  transition: background 0.15s;
+}
+.hbtn:active { background: rgba(255,255,255,0.2); transform: scale(0.94); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: var(--brown-dark);
+  padding: 8px 0 calc(var(--sab) + 8px);
+  display: flex;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; border: none; background: none; cursor: pointer;
+  padding: 6px 4px;
+  transition: transform 0.15s;
+}
+.nav-item:active { transform: scale(0.92); }
+.nav-ico { font-size: 22px; line-height: 1; }
+.nav-lbl { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.45); letter-spacing: 0.2px; }
+.nav-item.active .nav-lbl { color: var(--brown-light); }
+.nav-item.active .nav-ico { filter: drop-shadow(0 0 6px rgba(196,168,130,0.6)); }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--brown-light); margin: 0 auto;
+  opacity: 0; transition: opacity 0.2s;
+}
+.nav-item.active .nav-dot { opacity: 1; }
+
+/* ── PAGES ── */
+.pages-wrap { padding-bottom: calc(var(--sab) + 80px); }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── SCROLL CONTAINER ── */
+.scroll-area { padding: 16px; max-width: 520px; margin: 0 auto; }
+
+/* ── CARDS ── */
+.card {
+  background: #fff;
+  border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.card-header {
+  padding: 14px 16px 12px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-header-ico {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.card-header-title { font-family: 'Lora', serif; font-size: 15px; color: var(--brown-dark); font-weight: 600; }
+.card-body { padding: 14px 16px; }
+
+/* ── STAT GRID ── */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card {
+  background: #fff; border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  padding: 14px; text-align: center;
+}
+.stat-num { font-size: 32px; font-weight: 600; line-height: 1; color: var(--brown-dark); font-family: 'Lora', serif; }
+.stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+.stat-sub { font-size: 10px; color: var(--brown-pale); margin-top: 2px; }
+
+/* ── FORMS ── */
+.form-section { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.6px; margin-bottom: 6px;
+}
+.form-input {
+  width: 100%; padding: 11px 14px;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  color: var(--text); background: var(--cream);
+  outline: none; transition: border-color 0.2s, background 0.2s;
+  -webkit-appearance: none;
+}
+.form-input:focus { border-color: var(--brown); background: #fff; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+textarea.form-input { min-height: 80px; resize: none; line-height: 1.5; }
+
+/* ── PHOTO ZONE ── */
+.photo-zone {
+  position: relative;
+  border: 2px dashed var(--brown-pale);
+  border-radius: var(--r);
+  background: var(--amber-light);
+  padding: 28px 16px;
+  text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  overflow: hidden;
+}
+.photo-zone:active { background: #FAE8C0; border-color: var(--brown-mid); }
+.photo-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.pz-ico { font-size: 40px; margin-bottom: 8px; display: block; }
+.pz-title { font-size: 15px; font-weight: 600; color: var(--brown-dark); }
+.pz-sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+
+#preview-wrap { position: relative; margin-top: 12px; display: none; }
+#preview-img { width: 100%; border-radius: 12px; max-height: 220px; object-fit: cover; display: block; }
+.preview-retake {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(45,31,20,0.65); color: #fff;
+  border: none; border-radius: 8px; padding: 6px 12px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+.ai-box {
+  background: var(--green-light);
+  border: 1px solid rgba(62,122,83,0.2);
+  border-radius: var(--r-sm);
+  padding: 12px 14px; margin-top: 10px;
+  display: none;
+}
+.ai-tag { font-family: 'Lora', serif; font-size: 30px; font-weight: 700; color: var(--green-dark); letter-spacing: 3px; }
+.ai-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 3px; }
+.ai-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+/* ── GENDER TOGGLE ── */
+.gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gender-btn {
+  padding: 11px 8px; border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm); background: var(--cream);
+  font-family: 'Nunito', sans-serif; font-size: 14px;
+  font-weight: 600; cursor: pointer; text-align: center;
+  transition: all 0.18s; -webkit-appearance: none;
+}
+.gender-btn.sel-m { background: var(--blue-light); border-color: var(--blue); color: var(--blue-deep); }
+.gender-btn.sel-f { background: #FDE8F4; border-color: #C070A0; color: #7A3060; }
+
+/* ── MAIN BUTTON ── */
+.btn-main {
+  width: 100%; padding: 15px;
+  background: var(--brown-dark); color: var(--cream);
+  border: none; border-radius: var(--r);
+  font-family: 'Nunito', sans-serif; font-size: 16px;
+  font-weight: 700; cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.15s; -webkit-appearance: none;
+}
+.btn-main:active { transform: scale(0.97); background: var(--brown); }
+.btn-sec {
+  width: 100%; padding: 12px;
+  background: var(--warm); color: var(--brown-dark);
+  border: 1px solid var(--border); border-radius: var(--r);
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  font-weight: 600; cursor: pointer; margin-top: 10px;
+  -webkit-appearance: none;
+}
+.btn-sec:active { background: var(--brown-pale); }
+
+/* ── RECORDS ── */
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+.search-wrap input { padding-left: 40px; }
+
+.record-card {
+  background: #fff; border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px 15px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-user-select: none;
+}
+.record-card:active { transform: scale(0.98); }
+.rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rec-tag { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; color: var(--brown-dark); }
+.rec-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.rec-thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; border: 0.5px solid var(--border); flex-shrink: 0; }
+.rec-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 700;
+}
+.badge-kuzu { background: var(--amber-light); color: var(--amber-deep); }
+.badge-e { background: var(--blue-light); color: var(--blue-deep); }
+.badge-d { background: #FDE8F4; color: #7A3060; }
+.badge-mix { background: var(--green-light); color: var(--green-deep); }
+.rec-actions { display: flex; gap: 7px; margin-top: 11px; }
+.act-btn {
+  padding: 6px 13px; border: none; border-radius: 8px;
+  font-family: 'Nunito', sans-serif; font-size: 12px;
+  font-weight: 600; cursor: pointer; transition: transform 0.12s;
+  -webkit-appearance: none;
+}
+.act-btn:active { transform: scale(0.93); }
+.act-edit { background: var(--amber-light); color: var(--amber-deep); }
+.act-vacc { background: var(--green-light); color: var(--green-deep); }
+.act-del { background: var(--red-light); color: var(--red-deep); }
+
+/* ── KUZU FORM ── */
+.kuzu-block {
+  padding: 12px; margin-bottom: 10px;
+  background: var(--cream); border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+}
+.kuzu-title { font-size: 13px; font-weight: 700; color: var(--brown-dark); margin-bottom: 10px; }
+
+/* ── VACCINE ── */
+.vacc-card {
+  background: #fff; border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  padding: 13px 15px; margin-bottom: 10px;
+  overflow: hidden;
+}
+.vacc-card.overdue { border-left: 3px solid var(--red); }
+.vacc-card.due-soon { border-left: 3px solid var(--amber); }
+.vacc-card.done-card { border-left: 3px solid var(--green); opacity: 0.7; }
+.vacc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.vacc-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.vacc-sheep { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.vacc-date-str { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.status-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
+.sb-over { background: var(--red-light); color: var(--red-deep); }
+.sb-soon { background: var(--amber-light); color: var(--amber-deep); }
+.sb-ok { background: var(--green-light); color: var(--green-deep); }
+.sb-done { background: #F0F0F0; color: #666; }
+
+/* ── SCHEDULE TABLE ── */
+.sch-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.sch-row:last-child { border-bottom: none; }
+.sch-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.sch-name { font-size: 13px; font-weight: 600; flex: 1; }
+.sch-when { font-size: 11px; color: var(--text-muted); }
+
+/* ── MODAL SHEET ── */
+.overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(30,20,10,0.5);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+.sheet {
+  background: var(--cream);
+  border-radius: 22px 22px 0 0;
+  padding: 8px 18px calc(var(--sab) + 24px);
+  width: 100%; max-width: 520px;
+  max-height: 88dvh; overflow-y: auto;
+  transform: translateY(30px);
+  transition: transform 0.25s cubic-bezier(0.32,0.72,0,1);
+}
+.overlay.open .sheet { transform: translateY(0); }
+.sheet-handle { width: 38px; height: 4px; background: var(--border-mid); border-radius: 2px; margin: 8px auto 16px; }
+.sheet-title { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; color: var(--brown-dark); margin-bottom: 4px; }
+.sheet-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+
+/* ── DETAIL ── */
+.kuzu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.kuzu-pill {
+  background: #fff; border: 0.5px solid var(--border);
+  border-radius: 10px; padding: 10px 6px; text-align: center;
+}
+.kp-num { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; color: var(--brown-dark); }
+.kp-sex { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+.kp-info { font-size: 11px; color: var(--brown-light); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: var(--brown-dark); color: var(--cream);
+  padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  font-size: 13px; line-height: 1.4; cursor: pointer;
+}
+.install-banner strong { font-weight: 700; display: block; }
+.install-x { margin-left: auto; background: none; border: none; color: var(--cream); font-size: 18px; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(var(--sab) + 90px); left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--brown-deep); color: var(--cream);
+  padding: 10px 20px; border-radius: 99px;
+  font-size: 13px; font-weight: 600; z-index: 999;
+  opacity: 0; transition: all 0.28s; pointer-events: none;
+  white-space: nowrap; max-width: 85vw;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--text-muted);
+}
+.empty-ico { font-size: 52px; margin-bottom: 14px; display: block; }
+.empty p { font-size: 14px; line-height: 1.7; }
+
+/* ── SPINNER ── */
+.spin {
+  display: inline-block; width: 20px; height: 20px;
+  border: 2.5px solid rgba(255,255,255,0.25);
+  border-top-color: rgba(255,255,255,0.9);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--text-muted); margin: 18px 0 8px;
+}
+.divider { border: none; border-top: 0.5px solid var(--border); margin: 12px 0; }
+
+/* ── DASHBOARD ITEMS ── */
+.dash-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 0.5px solid var(--border);
+}
+.dash-item:last-child { border-bottom: none; }
+.dash-ico-wrap {
+  width: 32px; height: 32px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.dash-main { flex: 1; min-width: 0; }
+.dash-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-detail { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.dash-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
+
+/* ── INTRO BANNER ── */
+.intro-banner {
+  background: var(--brown-dark); border-radius: var(--r);
+  padding: 16px; margin-bottom: 14px; color: var(--cream);
+  display: flex; align-items: center; gap: 14px;
+}
+.intro-text h2 { font-family: 'Lora', serif; font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.intro-text p { font-size: 12px; color: var(--brown-light); line-height: 1.5; }
+
+/* Scrollbar hidden */
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner" style="display:none">
+  <span>📲</span>
+  <div><strong>Ana Ekrana Ekle</strong>Safari'de <b>Paylaş → Ana Ekrana Ekle</b> yaparak uygulama olarak kullan</div>
+  <button class="install-x" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+</div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-icon">🐑</div>
+  <div class="header-text">
+    <h1>Koyun Defteri</h1>
+    <div class="sub" id="header-sub">Çiftlik Takip Sistemi</div>
+  </div>
+  <div class="header-right">
+    <button class="hbtn" onclick="showSearch()" title="Ara">🔍</button>
+    <button class="hbtn" onclick="exportData()" title="Dışa Aktar">📤</button>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="pages-wrap">
+
+<!-- ANA SAYFA -->
+<div class="page active" id="p-home">
+  <div class="scroll-area">
+
+    <div class="intro-banner" id="welcome-banner">
+      <span style="font-size:36px;">🌾</span>
+      <div class="intro-text">
+        <h2>Hoş geldiniz!</h2>
+        <p>Koyunlarınızı takip etmek için ➕ butonuna basın ve ilk kaydı oluşturun.</p>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="s-koyun">0</div>
+        <div class="stat-lbl">Koyun</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-kuzu">0</div>
+        <div class="stat-lbl">Toplam Kuzu</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-disi">0</div>
+        <div class="stat-lbl">♀ Dişi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-erkek">0</div>
+        <div class="stat-lbl">♂ Erkek</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--red-light);">⚠️</div>
+        <div class="card-header-title">Yaklaşan & Geciken Aşılar</div>
+      </div>
+      <div class="card-body" id="dash-vacc">
+        <div class="empty" style="padding:20px 0;">
+          <p style="font-size:13px;">Aşı kaydı yok</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--amber-light);">🕐</div>
+        <div class="card-header-title">Son Doğumlar</div>
+      </div>
+      <div class="card-body" id="dash-births">
+        <div class="empty" style="padding:20px 0;">
+          <p style="font-size:13px;">Henüz doğum kaydı yok</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- KAYIT EKLE -->
+<div class="page" id="p-add">
+  <div class="scroll-area">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--amber-light);">📸</div>
+        <div class="card-header-title">Kulak Küpesi Fotoğrafı</div>
+      </div>
+      <div class="card-body">
+        <div class="photo-zone" id="photo-zone">
+          <input type="file" accept="image/*" capture="environment" id="photo-input" onchange="handlePhoto(this)">
+          <span class="pz-ico">📷</span>
+          <div class="pz-title">Fotoğraf çek veya seç</div>
+          <div class="pz-sub">Küpeyi net çekin<br>AI numarayı otomatik okur</div>
+        </div>
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="Önizleme">
+          <button class="preview-retake" onclick="retakePhoto()">🔄 Yeniden Çek</button>
+        </div>
+        <div class="ai-box" id="ai-box">
+          <div class="ai-label">🤖 AI Küpe Okuması</div>
+          <div class="ai-tag" id="ai-tag">—</div>
+          <div class="ai-note" id="ai-note">Numara tanındı, forma aktarıldı.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--warm);">🐑</div>
+        <div class="card-header-title">Koyun Bilgileri</div>
+      </div>
+      <div class="card-body">
+        <div class="form-section">
+          <label class="form-label">Kulak Küpe No *</label>
+          <input class="form-input" type="text" id="f-tag" placeholder="Örn: TR-1234-5678" oninput="checkTag(this.value)">
+          <div id="tag-warn" style="font-size:12px;color:var(--amber);margin-top:5px;display:none;">⚠️ Bu küpe numarasıyla kayıt mevcut.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-section">
+            <label class="form-label">Doğum Tarihi *</label>
+            <input class="form-input" type="date" id="f-date">
+          </div>
+          <div class="form-section">
+            <label class="form-label">Kuzu Sayısı</label>
+            <input class="form-input" type="number" id="f-count" min="1" max="6" value="1" oninput="buildKuzuForm()">
+          </div>
+        </div>
+        <div class="form-section">
+          <label class="form-label">Koyun Adı / Notu</label>
+          <input class="form-input" type="text" id="f-name" placeholder="Opsiyonel isim veya not">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--green-light);">🐣</div>
+        <div class="card-header-title">Kuzu Detayları</div>
+      </div>
+      <div class="card-body" id="kuzu-form-wrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--blue-light);">📝</div>
+        <div class="card-header-title">Ekstra Notlar</div>
+      </div>
+      <div class="card-body">
+        <textarea class="form-input" id="f-notes" placeholder="Doğum süreci, sağlık durumu, veteriner notu..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn-main" id="save-btn" onclick="saveRecord()">💾 Doğum Kaydını Kaydet</button>
+    <button class="btn-sec" onclick="clearForm()">🗑 Formu Temizle</button>
+    <div style="height:8px;"></div>
+
+  </div>
+</div>
+
+<!-- KAYITLAR -->
+<div class="page" id="p-list">
+  <div class="scroll-area">
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input class="form-input" type="text" id="search-inp" placeholder="Küpe no ile ara..." oninput="filterList(this.value)">
+    </div>
+    <div id="list-container"></div>
+  </div>
+</div>
+
+<!-- AŞI TAKVİMİ -->
+<div class="page" id="p-vacc">
+  <div class="scroll-area">
+    <button class="btn-main" style="margin-bottom:16px;" onclick="openVaccForm()">💉 Aşı Kaydı Ekle</button>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-ico" style="background:var(--blue-light);">📅</div>
+        <div class="card-header-title">Standart Türkiye Aşı Takvimi</div>
+      </div>
+      <div class="card-body">
+        <div class="sch-row"><div class="sch-dot" style="background:var(--red);"></div><div class="sch-name">Enterotoksemi (OKT)</div><div class="sch-when">Yılda 1 — İlkbahar</div></div>
+        <div class="sch-row"><div class="sch-dot" style="background:var(--amber);"></div><div class="sch-name">Şap Aşısı</div><div class="sch-when">6 ayda bir</div></div>
+        <div class="sch-row"><div class="sch-dot" style="background:var(--blue);"></div><div class="sch-name">Brucella</div><div class="sch-when">Doğumdan 1 ay önce</div></div>
+        <div class="sch-row"><div class="sch-dot" style="background:var(--green);"></div><div class="sch-name">PPR (Küçük ruminant vebası)</div><div class="sch-when">3 yılda bir</div></div>
+        <div class="sch-row"><div class="sch-dot" style="background:var(--brown);"></div><div class="sch-name">Koyun çiçeği</div><div class="sch-when">Yılda 1</div></div>
+        <div class="sch-row"><div class="sch-dot" style="background:var(--brown-mid);"></div><div class="sch-name">Kuzulara Enterotoksemi</div><div class="sch-when">2. ve 4. haftada</div></div>
+      </div>
+    </div>
+
+    <div class="sec-title">Kayıtlı Aşılar</div>
+    <div id="vacc-list-wrap"></div>
+
+  </div>
+</div>
+
+</div><!-- end pages-wrap -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goPage('home',this)">
+    <span class="nav-ico">🏠</span><span class="nav-lbl">Ana Sayfa</span><div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('add',this)">
+    <span class="nav-ico">➕</span><span class="nav-lbl">Kayıt Ekle</span><div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('list',this)">
+    <span class="nav-ico">📋</span><span class="nav-lbl">Kayıtlar</span><div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('vacc',this)">
+    <span class="nav-ico">💉</span><span class="nav-lbl">Aşı Takibi</span><div class="nav-dot"></div>
+  </button>
+</nav>
+
+<!-- DETAIL SHEET -->
+<div class="overlay" id="detail-overlay" onclick="closeOverlay('detail-overlay',event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- VACC FORM SHEET -->
+<div class="overlay" id="vacc-overlay" onclick="closeOverlay('vacc-overlay',event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💉 Aşı Kaydı</div>
+    <div style="height:14px;"></div>
+    <div class="form-section">
+      <label class="form-label">Koyun Küpe No</label>
+      <input class="form-input" type="text" id="vf-tag" placeholder="Küpe numarası">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Aşı Adı</label>
+      <select class="form-input" id="vf-name">
+        <option>Enterotoksemi (OKT)</option>
+        <option>Şap Aşısı</option>
+        <option>Brucella</option>
+        <option>PPR</option>
+        <option>Koyun Çiçeği</option>
+        <option>Kuzulara Enterotoksemi (1. doz)</option>
+        <option>Kuzulara Enterotoksemi (2. doz)</option>
+        <option>Diğer</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-section">
+        <label class="form-label">Yapıldığı Tarih</label>
+        <input class="form-input" type="date" id="vf-date">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Hatırlatma Tarihi</label>
+        <input class="form-input" type="date" id="vf-next">
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Not</label>
+      <input class="form-input" type="text" id="vf-note" placeholder="Veteriner adı, doz miktarı...">
+    </div>
+    <button class="btn-main" onclick="saveVacc()">Kaydet</button>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ─── STATE ──────────────────────────────────────────────
+let records = JSON.parse(localStorage.getItem('kd_records') || '[]');
+let vaccs = JSON.parse(localStorage.getItem('kd_vaccs') || '[]');
+let editId = null;
+let photoData = null;
+
+// ─── NAV ────────────────────────────────────────────────
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('p-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'home') renderDash();
+  if (name === 'list') renderList();
+  if (name === 'vacc') renderVaccs();
+  window.scrollTo(0, 0);
+}
+
+function showSearch() {
+  goPage('list', document.querySelectorAll('.nav-item')[2]);
+  setTimeout(() => document.getElementById('search-inp').focus(), 300);
+}
+
+// ─── PHOTO ──────────────────────────────────────────────
+function handlePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoData = e.target.result;
+    document.getElementById('preview-img').src = photoData;
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('photo-zone').style.display = 'none';
+    readTagAI(photoData);
+  };
+  reader.readAsDataURL(file);
+}
+
+function retakePhoto() {
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('photo-zone').style.display = 'block';
+  document.getElementById('ai-box').style.display = 'none';
+  photoData = null;
+  document.getElementById('photo-input').value = '';
+}
+
+async function readTagAI(b64DataUrl) {
+  const box = document.getElementById('ai-box');
+  const tagEl = document.getElementById('ai-tag');
+  const noteEl = document.getElementById('ai-note');
+  box.style.display = 'block';
+  tagEl.innerHTML = '<span class="spin"></span>';
+  noteEl.textContent = 'AI görüntü analiz ediyor...';
+
+  const b64 = b64DataUrl.split(',')[1];
+  const mime = b64DataUrl.split(';')[0].split(':')[1];
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 150,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mime, data: b64 } },
+            { type: 'text', text: 'Bu koyun kulak küpesindeki numara veya kodu oku. SADECE numarayı yaz, başka hiçbir şey yazma. Eğer görselde küpe yoksa veya okunamıyorsa sadece "OKUNAMADI" yaz.' }
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    const result = (data.content?.[0]?.text || 'OKUNAMADI').trim();
+    if (result === 'OKUNAMADI' || result.length > 40) {
+      tagEl.textContent = '—';
+      noteEl.textContent = 'Küpe okunamadı. Manuel giriş yapın veya daha net fotoğraf çekin.';
+    } else {
+      tagEl.textContent = result;
+      noteEl.textContent = '✓ Küpe numarası tanındı ve forma aktarıldı.';
+      document.getElementById('f-tag').value = result;
+      checkTag(result);
+    }
+  } catch(e) {
+    tagEl.textContent = '—';
+    noteEl.textContent = 'Bağlantı hatası. Numarayı manuel girin.';
+  }
+}
+
+// ─── KUZU FORM ───────────────────────────────────────────
+function buildKuzuForm() {
+  const n = parseInt(document.getElementById('f-count').value) || 1;
+  const wrap = document.getElementById('kuzu-form-wrap');
+  wrap.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const div = document.createElement('div');
+    div.className = 'kuzu-block';
+    div.innerHTML = `
+      <div class="kuzu-title">${i+1}. Kuzu</div>
+      <div class="form-section">
+        <label class="form-label">Cinsiyet</label>
+        <div class="gender-row">
+          <button type="button" class="gender-btn sel-m" id="gb-m-${i}" onclick="selGender(${i},'m')">♂ Erkek</button>
+          <button type="button" class="gender-btn" id="gb-f-${i}" onclick="selGender(${i},'f')">♀ Dişi</button>
+        </div>
+        <input type="hidden" id="gv-${i}" value="m">
+      </div>
+      <div class="form-row">
+        <div class="form-section">
+          <label class="form-label">Küpe No</label>
+          <input class="form-input" type="text" id="kz-tag-${i}" placeholder="Kuzu küpesi">
+        </div>
+        <div class="form-section">
+          <label class="form-label">Ağırlık (kg)</label>
+          <input class="form-input" type="number" id="kz-kg-${i}" placeholder="kg" step="0.1" min="0">
+        </div>
+      </div>`;
+    wrap.appendChild(div);
+  }
+}
+
+function selGender(i, g) {
+  document.getElementById('gv-' + i).value = g;
+  document.getElementById('gb-m-' + i).className = 'gender-btn' + (g === 'm' ? ' sel-m' : '');
+  document.getElementById('gb-f-' + i).className = 'gender-btn' + (g === 'f' ? ' sel-f' : '');
+}
+
+buildKuzuForm();
+
+function checkTag(v) {
+  const warn = document.getElementById('tag-warn');
+  const exists = records.some(r => r.id !== editId && r.tag.toLowerCase() === v.trim().toLowerCase());
+  warn.style.display = exists ? 'block' : 'none';
+}
+
+// ─── SAVE ────────────────────────────────────────────────
+function saveRecord() {
+  const tag = document.getElementById('f-tag').value.trim();
+  const date = document.getElementById('f-date').value;
+  const count = Math.max(1, parseInt(document.getElementById('f-count').value) || 1);
+  const notes = document.getElementById('f-notes').value.trim();
+  const name = document.getElementById('f-name').value.trim();
+
+  if (!tag) { toast('⚠️ Küpe numarası zorunlu'); return; }
+  if (!date) { toast('⚠️ Doğum tarihi zorunlu'); return; }
+
+  const kuzular = [];
+  for (let i = 0; i < count; i++) {
+    kuzular.push({
+      g: document.getElementById('gv-' + i)?.value || 'm',
+      tag: document.getElementById('kz-tag-' + i)?.value.trim() || '',
+      kg: document.getElementById('kz-kg-' + i)?.value || ''
+    });
+  }
+
+  const rec = {
+    id: editId || Date.now().toString(),
+    tag, date, count, kuzular, notes, name,
+    photo: photoData && photoData.length < 600000 ? photoData : null,
+    created: editId ? (records.find(r=>r.id===editId)?.created || new Date().toISOString()) : new Date().toISOString()
+  };
+
+  if (editId) {
+    const idx = records.findIndex(r => r.id === editId);
+    if (idx >= 0) records[idx] = rec;
+    editId = null;
+  } else {
+    records.unshift(rec);
+    autoVacc(rec);
+  }
+
+  save();
+  toast('✅ Kayıt başarıyla kaydedildi!');
+  clearForm();
+  goPage('list', document.querySelectorAll('.nav-item')[2]);
+}
+
+function autoVacc(rec) {
+  const d = new Date(rec.date);
+  const d2 = new Date(d); d2.setDate(d2.getDate() + 14);
+  const d3 = new Date(d); d3.setDate(d3.getDate() + 28);
+  vaccs.push({ id: Date.now()+'_a', sheepTag: rec.tag, name: 'Kuzulara Enterotoksemi (1. doz)', date: rec.date, nextDate: d2.toISOString().split('T')[0], done: false, note: 'Otomatik' });
+  vaccs.push({ id: Date.now()+'_b', sheepTag: rec.tag, name: 'Kuzulara Enterotoksemi (2. doz)', date: d2.toISOString().split('T')[0], nextDate: d3.toISOString().split('T')[0], done: false, note: 'Otomatik' });
+  save();
+}
+
+function clearForm() {
+  editId = null; photoData = null;
+  ['f-tag','f-date','f-name','f-notes'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-count').value = 1;
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('photo-zone').style.display = 'block';
+  document.getElementById('ai-box').style.display = 'none';
+  document.getElementById('tag-warn').style.display = 'none';
+  document.getElementById('photo-input').value = '';
+  buildKuzuForm();
+}
+
+function save() {
+  try {
+    localStorage.setItem('kd_records', JSON.stringify(records));
+    localStorage.setItem('kd_vaccs', JSON.stringify(vaccs));
+  } catch(e) {
+    // Storage full — photos take lots of space, trim if needed
+    const slim = records.map(r => ({...r, photo: null}));
+    localStorage.setItem('kd_records', JSON.stringify(slim));
+    localStorage.setItem('kd_vaccs', JSON.stringify(vaccs));
+    toast('⚠️ Fotoğraflar kaydedilemedi (depolama doldu)');
+  }
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────
+function renderDash() {
+  // welcome banner
+  document.getElementById('welcome-banner').style.display = records.length ? 'none' : 'flex';
+
+  // header sub
+  document.getElementById('header-sub').textContent = records.length > 0 ? records.length + ' koyun kayıtlı' : 'Çiftlik Takip Sistemi';
+
+  // stats
+  const allK = records.flatMap(r => r.kuzular || []);
+  document.getElementById('s-koyun').textContent = records.length;
+  document.getElementById('s-kuzu').textContent = allK.length;
+  document.getElementById('s-disi').textContent = allK.filter(k=>k.g==='f').length;
+  document.getElementById('s-erkek').textContent = allK.filter(k=>k.g==='m').length;
+
+  // upcoming vaccs
+  const today = new Date(); today.setHours(0,0,0,0);
+  const upcoming = vaccs.filter(v => !v.done && v.nextDate).filter(v => {
+    const d = new Date(v.nextDate); d.setHours(0,0,0,0);
+    return (d - today) / 86400000 <= 14;
+  }).sort((a,b) => new Date(a.nextDate) - new Date(b.nextDate)).slice(0, 5);
+
+  const dvEl = document.getElementById('dash-vacc');
+  if (!upcoming.length) {
+    dvEl.innerHTML = '<p style="font-size:13px;color:var(--text-muted);padding:4px 0;">14 gün içinde aşı yok 👍</p>';
+  } else {
+    dvEl.innerHTML = upcoming.map(v => {
+      const d = new Date(v.nextDate); d.setHours(0,0,0,0);
+      const diff = Math.round((d - today) / 86400000);
+      const col = diff < 0 ? 'var(--red)' : diff <= 3 ? 'var(--amber)' : 'var(--green)';
+      const lbl = diff < 0 ? `${Math.abs(diff)}g gecikti` : diff === 0 ? 'Bugün!' : `${diff}g kaldı`;
+      return `<div class="dash-item">
+        <div class="dash-ico-wrap" style="background:var(--green-light);">💉</div>
+        <div class="dash-main">
+          <div class="dash-name">${v.name}</div>
+          <div class="dash-detail">🐑 ${v.sheepTag}</div>
+        </div>
+        <div class="dash-badge" style="background:${col === 'var(--green)' ? 'var(--green-light)' : col === 'var(--amber)' ? 'var(--amber-light)' : 'var(--red-light)'};color:${col === 'var(--green)' ? 'var(--green-deep)' : col === 'var(--amber)' ? 'var(--amber-deep)' : 'var(--red-deep)'};">${lbl}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // recent births
+  const dbEl = document.getElementById('dash-births');
+  const recent = records.slice(0, 5);
+  if (!recent.length) {
+    dbEl.innerHTML = '<p style="font-size:13px;color:var(--text-muted);padding:4px 0;">Henüz kayıt yok</p>';
+  } else {
+    dbEl.innerHTML = recent.map(r => `
+      <div class="dash-item" onclick="showDetail('${r.id}');goPage('list',document.querySelectorAll('.nav-item')[2])" style="cursor:pointer;">
+        <div class="dash-ico-wrap" style="background:var(--warm);">🐑</div>
+        <div class="dash-main">
+          <div class="dash-name">${r.tag}${r.name ? ' · '+r.name : ''}</div>
+          <div class="dash-detail">${fmtDate(r.date)}</div>
+        </div>
+        <div class="dash-badge" style="background:var(--amber-light);color:var(--amber-deep);">${r.count} kuzu</div>
+      </div>`).join('');
+  }
+}
+
+// ─── LIST ────────────────────────────────────────────────
+function renderList(filter) {
+  let list = filter ? records.filter(r =>
+    r.tag.toLowerCase().includes(filter.toLowerCase()) ||
+    (r.name || '').toLowerCase().includes(filter.toLowerCase())
+  ) : records;
+
+  const el = document.getElementById('list-container');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><span class="empty-ico">🐑</span><p>Henüz kayıt yok.<br>➕ Kayıt Ekle sekmesinden başlayın.</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(r => {
+    const E = r.kuzular.filter(k=>k.g==='m').length;
+    const D = r.kuzular.filter(k=>k.g==='f').length;
+    const sexBadge = E && D ? `<span class="badge badge-mix">⚤ ${E}E/${D}D</span>` :
+      E ? `<span class="badge badge-e">♂ ${E} Erkek</span>` :
+      `<span class="badge badge-d">♀ ${D} Dişi</span>`;
+    return `<div class="record-card" onclick="showDetail('${r.id}')">
+      <div class="rec-top">
+        <div>
+          <div class="rec-tag">🐑 ${r.tag}</div>
+          ${r.name ? `<div style="font-size:12px;color:var(--text-muted);margin-top:1px;">${r.name}</div>` : ''}
+          <div class="rec-date">${fmtDate(r.date)}</div>
+        </div>
+        ${r.photo ? `<img class="rec-thumb" src="${r.photo}" alt="Küpe">` : '<div class="rec-thumb" style="background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:22px;">🐑</div>'}
+      </div>
+      <div class="rec-meta">
+        <span class="badge badge-kuzu">🐣 ${r.count} Kuzu</span>
+        ${sexBadge}
+      </div>
+      <div class="rec-actions" onclick="event.stopPropagation()">
+        <button class="act-btn act-edit" onclick="editRecord('${r.id}')">✏️ Düzenle</button>
+        <button class="act-btn act-vacc" onclick="quickVacc('${r.tag}')">💉 Aşı</button>
+        <button class="act-btn act-del" onclick="delRecord('${r.id}')">🗑 Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterList(v) { renderList(v); }
+
+// ─── DETAIL ──────────────────────────────────────────────
+function showDetail(id) {
+  const r = records.find(r => r.id === id);
+  if (!r) return;
+  const myV = vaccs.filter(v => v.sheepTag === r.tag);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="sheet-title">🐑 ${r.tag}</div>
+    <div class="sheet-sub">${r.name ? r.name + ' · ' : ''}${fmtDate(r.date)}</div>
+    ${r.photo ? `<img src="${r.photo}" style="width:100%;border-radius:14px;margin-bottom:14px;max-height:200px;object-fit:cover;">` : ''}
+    <div class="sec-title">Kuzular (${r.count})</div>
+    <div class="kuzu-grid">
+      ${r.kuzular.map((k,i)=>`<div class="kuzu-pill">
+        <div class="kp-num">${i+1}</div>
+        <div class="kp-sex">${k.g==='m'?'♂ Erkek':'♀ Dişi'}</div>
+        ${k.tag?`<div class="kp-info">${k.tag}</div>`:''}
+        ${k.kg?`<div class="kp-info">${k.kg} kg</div>`:''}
+      </div>`).join('')}
+    </div>
+    ${r.notes ? `<div class="sec-title">Notlar</div><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">${r.notes}</div>` : ''}
+    <div class="sec-title">Aşı Geçmişi (${myV.length})</div>
+    ${myV.length ? myV.sort((a,b)=>new Date(a.nextDate)-new Date(b.nextDate)).map(v=>{
+      const nd = new Date(v.nextDate||v.date); nd.setHours(0,0,0,0);
+      const diff = Math.round((nd-today)/86400000);
+      const cls = v.done ? 'done-card' : diff < 0 ? 'overdue' : 'due-soon';
+      const badge = v.done ? '<span class="status-badge sb-done">✓ Yapıldı</span>' :
+        diff < 0 ? `<span class="status-badge sb-over">${Math.abs(diff)}g gecikti</span>` :
+        diff === 0 ? '<span class="status-badge sb-soon">Bugün!</span>' :
+        `<span class="status-badge sb-ok">${diff}g kaldı</span>`;
+      return `<div class="vacc-card ${cls}" style="margin-bottom:8px;">
+        <div class="vacc-top"><div><div class="vacc-name">${v.name}</div><div class="vacc-date-str">${fmtDate(v.date)}</div></div>${badge}</div>
+        ${v.note?`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${v.note}</div>`:''}
+        ${!v.done?`<button class="act-btn act-vacc" style="margin-top:8px;" onclick="markDone('${v.id}')">✓ Yapıldı işaretle</button>`:''}
+      </div>`;
+    }).join('') : '<p style="font-size:13px;color:var(--text-muted);">Aşı kaydı yok.</p>'}
+    <div style="height:8px;"></div>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+// ─── VACCINE PAGE ─────────────────────────────────────────
+function renderVaccs() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const el = document.getElementById('vacc-list-wrap');
+  if (!vaccs.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-ico">💉</span><p>Aşı kaydı yok.<br>Doğum kaydı eklendiğinde otomatik oluşturulur.</p></div>';
+    return;
+  }
+  const sorted = [...vaccs].sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return new Date(a.nextDate||a.date) - new Date(b.nextDate||b.date);
+  });
+  el.innerHTML = sorted.map(v => {
+    const nd = new Date(v.nextDate||v.date); nd.setHours(0,0,0,0);
+    const diff = Math.round((nd - today) / 86400000);
+    const cls = v.done ? 'done-card' : diff < 0 ? 'overdue' : diff <= 7 ? 'due-soon' : '';
+    const badge = v.done ? '<span class="status-badge sb-done">✓ Yapıldı</span>' :
+      diff < 0 ? `<span class="status-badge sb-over">${Math.abs(diff)}g gecikti</span>` :
+      diff === 0 ? '<span class="status-badge sb-soon">Bugün!</span>' :
+      `<span class="status-badge sb-ok">${diff}g kaldı</span>`;
+    return `<div class="vacc-card ${cls}">
+      <div class="vacc-top">
+        <div>
+          <div class="vacc-name">${v.name}</div>
+          <div class="vacc-sheep">🐑 ${v.sheepTag}</div>
+          <div class="vacc-date-str">${fmtDate(v.nextDate||v.date)}</div>
+        </div>
+        ${badge}
+      </div>
+      ${v.note?`<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${v.note}</div>`:''}
+      ${!v.done?`<div style="display:flex;gap:7px;margin-top:10px;">
+        <button class="act-btn act-vacc" onclick="markDone('${v.id}')">✓ Yapıldı</button>
+        <button class="act-btn act-del" onclick="delVacc('${v.id}')">🗑 Sil</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openVaccForm() {
+  document.getElementById('vf-tag').value = '';
+  document.getElementById('vf-date').value = '';
+  document.getElementById('vf-next').value = '';
+  document.getElementById('vf-note').value = '';
+  document.getElementById('vacc-overlay').classList.add('open');
+}
+
+function quickVacc(tag) {
+  document.getElementById('vf-tag').value = tag;
+  document.getElementById('vacc-overlay').classList.add('open');
+}
+
+function saveVacc() {
+  const tag = document.getElementById('vf-tag').value.trim();
+  const name = document.getElementById('vf-name').value;
+  const date = document.getElementById('vf-date').value;
+  const next = document.getElementById('vf-next').value;
+  const note = document.getElementById('vf-note').value.trim();
+  if (!tag || !date) { toast('⚠️ Küpe no ve tarih gerekli'); return; }
+  vaccs.push({ id: Date.now().toString(), sheepTag: tag, name, date, nextDate: next || date, done: false, note });
+  save();
+  document.getElementById('vacc-overlay').classList.remove('open');
+  toast('💉 Aşı kaydedildi!');
+  renderVaccs();
+}
+
+function markDone(id) {
+  const v = vaccs.find(v => v.id === id);
+  if (v) { v.done = true; save(); }
+  renderVaccs();
+  document.getElementById('detail-overlay').classList.remove('open');
+  toast('✅ Aşı yapıldı olarak işaretlendi!');
+}
+
+function delVacc(id) {
+  if (!confirm('Bu aşı kaydını silmek istiyor musunuz?')) return;
+  vaccs = vaccs.filter(v => v.id !== id);
+  save(); renderVaccs(); toast('Aşı kaydı silindi.');
+}
+
+// ─── EDIT / DELETE ────────────────────────────────────────
+function editRecord(id) {
+  const r = records.find(r => r.id === id);
+  if (!r) return;
+  editId = id;
+  document.getElementById('f-tag').value = r.tag;
+  document.getElementById('f-date').value = r.date;
+  document.getElementById('f-count').value = r.count;
+  document.getElementById('f-notes').value = r.notes || '';
+  document.getElementById('f-name').value = r.name || '';
+  if (r.photo) {
+    photoData = r.photo;
+    document.getElementById('preview-img').src = r.photo;
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('photo-zone').style.display = 'none';
+  }
+  buildKuzuForm();
+  setTimeout(() => {
+    r.kuzular.forEach((k,i) => {
+      if (document.getElementById('gv-'+i)) {
+        selGender(i, k.g);
+        const tEl = document.getElementById('kz-tag-'+i);
+        const kEl = document.getElementById('kz-kg-'+i);
+        if (tEl) tEl.value = k.tag || '';
+        if (kEl) kEl.value = k.kg || '';
+      }
+    });
+  }, 60);
+  goPage('add', document.querySelectorAll('.nav-item')[1]);
+}
+
+function delRecord(id) {
+  if (!confirm('Bu kaydı silmek istiyor musunuz?')) return;
+  records = records.filter(r => r.id !== id);
+  save(); renderList(); toast('🗑 Kayıt silindi.');
+}
+
+// ─── EXPORT ──────────────────────────────────────────────
+function exportData() {
+  if (!records.length) { toast('Dışa aktarılacak kayıt yok'); return; }
+  let csv = 'Küpe No,Ad,Doğum Tarihi,Kuzu Sayısı,Erkek,Dişi,Notlar\n';
+  records.forEach(r => {
+    const E = r.kuzular.filter(k=>k.g==='m').length;
+    const D = r.kuzular.filter(k=>k.g==='f').length;
+    csv += `"${r.tag}","${r.name||''}","${r.date}",${r.count},${E},${D},"${(r.notes||'').replace(/"/g,"'")}"\n`;
+  });
+  const blob = new Blob(['\uFEFF'+csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = `koyun_defteri_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('📊 CSV dışa aktarıldı!');
+}
+
+// ─── OVERLAY ─────────────────────────────────────────────
+function closeOverlay(id, e) {
+  if (e.target.classList.contains('overlay')) {
+    document.getElementById(id).classList.remove('open');
+  }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ─── INSTALL BANNER ──────────────────────────────────────
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+if (isIOS && !isStandalone && !localStorage.getItem('banner-dismissed')) {
+  document.getElementById('install-banner').style.display = 'flex';
+}
+document.getElementById('install-banner').querySelector('.install-x').addEventListener('click', () => {
+  localStorage.setItem('banner-dismissed', '1');
+});
+
+// ─── SERVICE WORKER ──────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// Init
+renderDash();
+</script>
+</body>
+</html>
